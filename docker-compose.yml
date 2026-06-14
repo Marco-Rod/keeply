@@ -1,0 +1,36 @@
+# keeply/docker-compose.yml
+version: '3.8'
+
+services:
+  # Servidor Backend (FastAPI)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      # Sincroniza tu código local con el contenedor para el --reload automático
+      - ./backend:/code
+    environment:
+      - PROJECT_NAME=Keeply API (Docker)
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/keeply_db
+    depends_on:
+      - db
+
+  # Base de Datos (PostgreSQL)
+  db:
+    image: postgres:15-alpine
+    container_name: keeply_postgres_db
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=keeply_db
+    volumes:
+      # Persistencia de datos para que no se borren tus registros al apagar el contenedor
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
