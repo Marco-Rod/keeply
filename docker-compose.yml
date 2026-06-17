@@ -1,4 +1,3 @@
-# keeply/docker-compose.yml
 version: '3.8'
 
 services:
@@ -10,13 +9,26 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      # Sincroniza tu código local con el contenedor para el --reload automático
       - ./backend:/code
     environment:
       - PROJECT_NAME=Keeply API (Docker)
       - DATABASE_URL=postgresql://postgres:postgres@db:5432/keeply_db
     depends_on:
       - db
+
+  # Servidor Frontend (React + TypeScript)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      # Evita que el volumen local borre los node_modules instalados dentro del contenedor
+      - /app/node_modules
+    depends_on:
+      - backend
 
   # Base de Datos (PostgreSQL)
   db:
@@ -29,7 +41,6 @@ services:
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_DB=keeply_db
     volumes:
-      # Persistencia de datos para que no se borren tus registros al apagar el contenedor
       - postgres_data:/var/lib/postgresql/data
 
 volumes:
